@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학급 청소 퀘스트</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  
+  <style>
+    /* 전체 배경 설정 */
+    body { 
+      font-family: 'Jua', sans-serif; 
+      background-color: #a0d8ef; 
+      background-image: radial-gradient(#fff 20%, transparent 20%), radial-gradient(#fff 20%, transparent 20%);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      text-align: center; 
+      padding: 20px; 
+      margin: 0;
+    }
+    
+    /* 메인 창 디자인 */
+    .container { 
+      max-width: 700px; 
+      background: white; 
+      padding: 30px; 
+      border-radius: 25px; 
+      border: 5px solid #333; 
+      box-shadow: 8px 8px 0px #333; 
+      margin: 30px auto; 
+    }
+    
+    h1 { color: #ff6b6b; font-size: 40px; margin-bottom: 10px; text-shadow: 2px 2px 0px #ffeaa7; }
+    h2 { color: #4834d4; font-size: 28px; }
+    p { font-size: 18px; color: #555; }
+
+    .step-container { display: none; }
+    .active-step { display: block; animation: popIn 0.4s ease-out; }
+
+    /* 입력창 및 기본 버튼 */
+    input[type="text"], input[type="number"] { 
+      padding: 12px; border: 3px solid #ccc; border-radius: 10px; font-size: 18px; font-family: 'Jua', sans-serif; outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: #ff9f43; }
+
+    button { 
+      padding: 10px 20px; border: 3px solid #333; border-radius: 12px; background-color: #1dd1a1; 
+      color: #333; font-size: 18px; font-family: 'Jua', sans-serif; cursor: pointer; margin: 5px; 
+      box-shadow: 3px 3px 0px #333; transition: all 0.1s; 
+    }
+    button:active { transform: translate(3px, 3px); box-shadow: 0px 0px 0px #333; }
+    
+    .btn-add { background-color: #ff9f43; }
+    .btn-next { background-color: #54a0ff; color: white; font-size: 22px; padding: 15px 30px; margin-top: 20px;}
+    .btn-remove { background-color: #ff6b6b; color: white; padding: 5px 10px; font-size: 16px; box-shadow: 2px 2px 0px #333; }
+
+    ul { list-style-type: none; padding: 0; }
+    li { background: #f1f2f6; border: 3px solid #333; margin: 10px 0; padding: 10px 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
+
+    /* 1. 현재 퀘스트 이름 */
+    #currentTaskName { 
+      font-size: 45px; 
+      color: #ff4757; 
+      background-color: #ffeaa7;
+      padding: 15px;
+      border-radius: 20px;
+      border: 4px dashed #ff4757;
+      margin: 10px 0;
+      word-break: keep-all;
+    }
+
+    /* 2. 타이머 숫자 (색상 변화를 위해 배경을 밝게 수정) */
+    .timer-display { 
+      font-size: 130px; 
+      font-weight: bold; 
+      color: #111; /* 기본 검정색 */
+      background-color: #fdfdfd; /* 밝은 배경 */
+      border-radius: 20px;
+      border: 6px solid #333;
+      box-shadow: inset 5px 5px 15px rgba(0,0,0,0.1);
+      margin: 20px 0; 
+      padding: 10px 0;
+      font-family: 'Courier New', Courier, monospace; 
+      letter-spacing: 5px;
+      transition: color 0.3s; /* 색상이 부드럽게 변하도록 애니메이션 추가 */
+    }
+
+    /* 컨트롤 및 퀘스트 선택 버튼 */
+    .control-btn { font-size: 24px; padding: 15px 25px; background-color: #ff9f43; color: white; }
+    #startBtn { background-color: #ee5253; }
+
+    .task-buttons-grid { 
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 15px; 
+      background: #eee; padding: 15px; border-radius: 15px; border: 2px solid #ccc;
+    }
+    .task-btn { 
+      background-color: #48dbfb; font-size: 14px; padding: 8px 12px; border-radius: 8px; border-width: 2px; box-shadow: 2px 2px 0px #333;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>✨ 학급 청소 퀘스트 ✨</h1>
+  
+  <div id="step1" class="step-container">
+    <h2>📜 Level 1. 퀘스트 생성소</h2>
+    <p>오늘의 청소 미션을 입력해주세요!</p>
+    <input type="text" id="taskInput" placeholder="예: 남학생 사물함 정리" onkeypress="if(event.keyCode==13) addTask()">
+    <button class="btn-add" onclick="addTask()">➕ 추가</button>
+    <ul id="taskList"></ul>
+    <br>
+    <button class="btn-next" onclick="goStep2()">다음: 제한시간 설정 ➔</button>
+  </div>
+
+  <div id="step2" class="step-container">
+    <h2>⏳ Level 2. 제한시간 설정</h2>
+    <p>각 퀘스트를 클리어할 시간을 정해주세요.</p>
+    <ul id="timeList"></ul>
+    <button onclick="goStep1()">⬅ 이전으로</button>
+    <button class="btn-next" onclick="saveAndGoStep3()">💾 퀘스트 저장 및 시작 ➔</button>
+  </div>
+
+  <div id="step3" class="step-container">
+    <div id="currentTaskName">🎮 대기 중...</div>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+    
+    <div>
+      <button class="control-btn" id="startBtn" onclick="startTimer()">▶ 퀘스트 시작</button>
+      <button class="control-btn" onclick="pauseTimer()">⏸ 일시정지</button>
+      <button class="control-btn" onclick="resetTimer()">🔄 초기화</button>
+    </div>
+
+    <br>
+    <h3 style="color:#5f27cd; margin-bottom: 5px;">👇 퀘스트 선택 (클릭 시 변경) 👇</h3>
+    <div class="task-buttons-grid" id="executionButtons"></div>
+    
+    <br>
+    <button style="background-color:#c8d6e5; font-size: 14px;" onclick="goStep1()">⚙️ 퀘스트 설정 수정하기</button>
+  </div>
+</div>
+
+<script>
+  let tasks = [];
+  let timerInterval;
+  let remainingTime = 0;
+  let currentTaskIndex = null;
+
+  window.onload = function() {
+    const savedTasks = localStorage.getItem('questTimerSetup');
+    if (savedTasks) {
+      tasks = JSON.parse(savedTasks);
+      showStep(3); 
+      renderExecutionButtons();
+    } else {
+      showStep(1); 
+    }
+  };
+
+  function showStep(step) {
+    document.getElementById('step1').classList.remove('active-step');
+    document.getElementById('step2').classList.remove('active-step');
+    document.getElementById('step3').classList.remove('active-step');
+    document.getElementById('step' + step).classList.add('active-step');
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const taskName = input.value.trim();
+    if (taskName) {
+      tasks.push({ name: taskName, minutes: 3, seconds: 0 });
+      input.value = '';
+      renderStep1();
+    }
+  }
+
+  function removeTask(index) {
+    tasks.splice(index, 1);
+    renderStep1();
+  }
+
+  function renderStep1() {
+    const list = document.getElementById('taskList');
+    list.innerHTML = '';
+    tasks.forEach((task, index) => {
+      list.innerHTML += `<li>🎯 ${task.name} <button class="btn-remove" onclick="removeTask(${index})">삭제</button></li>`;
+    });
+  }
+
+  function goStep1() {
+    clearInterval(timerInterval);
+    renderStep1();
+    showStep(1);
+  }
+
+  function goStep2() {
+    if (tasks.length === 0) {
+      alert("최소 1개 이상의 퀘스트를 만들어주세요!");
+      return;
+    }
+    const list = document.getElementById('timeList');
+    list.innerHTML = '';
+    tasks.forEach((task, index) => {
+      list.innerHTML += `
+        <li>
+          <strong style="font-size:18px;">🎯 ${task.name}</strong>
+          <div>
+            <input type="number" id="min_${index}" value="${task.minutes}" min="0" style="width:50px"> 분
+            <input type="number" id="sec_${index}" value="${task.seconds}" min="0" max="59" style="width:50px"> 초
+          </div>
+        </li>`;
+    });
+    showStep(2);
+  }
+
+  function saveAndGoStep3() {
+    tasks.forEach((task, index) => {
+      task.minutes = parseInt(document.getElementById(`min_${index}`).value) || 0;
+      task.seconds = parseInt(document.getElementById(`sec_${index}`).value) || 0;
+    });
+    
+    localStorage.setItem('questTimerSetup', JSON.stringify(tasks));
+    
+    renderExecutionButtons();
+    showStep(3);
+  }
+
+  function renderExecutionButtons() {
+    const grid = document.getElementById('executionButtons');
+    grid.innerHTML = '';
+    tasks.forEach((task, index) => {
+      grid.innerHTML += `<button class="task-btn" onclick="selectTask(${index})">${task.name}</button>`;
+    });
+  }
+
+  function selectTask(index) {
+    clearInterval(timerInterval);
+    currentTaskIndex = index;
+    const task = tasks[index];
+    document.getElementById('currentTaskName').innerHTML = "🔥 " + task.name + " 🔥";
+    remainingTime = (task.minutes * 60) + task.seconds;
+    updateTimerDisplay();
+  }
+
+  function startTimer() {
+    if (currentTaskIndex === null) {
+      alert("먼저 아래에서 진행할 퀘스트를 선택해주세요!");
+      return;
+    }
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (remainingTime > 0) {
+        remainingTime--;
+        updateTimerDisplay();
+      } else {
+        clearInterval(timerInterval);
+        alert("🎉 미션 클리어! 다음 퀘스트를 준비하세요.");
+      }
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval);
+  }
+
+  function resetTimer() {
+    if (currentTaskIndex !== null) {
+      clearInterval(timerInterval);
+      const task = tasks[currentTaskIndex];
+      remainingTime = (task.minutes * 60) + task.seconds;
+      updateTimerDisplay();
+    }
+  }
+
+  // 남은 시간에 따라 색상을 변경하는 함수
+  function updateTimerDisplay() {
+    const m = Math.floor(remainingTime / 60).toString().padStart(2, '0');
+    const s = (remainingTime % 60).toString().padStart(2, '0');
+    const timerElement = document.getElementById('timerDisplay');
+    
+    timerElement.innerText = `${m}:${s}`;
+
+    // 색상 변경 로직
+    if (remainingTime > 30) {
+      timerElement.style.color = '#111'; // 검정 (기본)
+    } else if (remainingTime > 20) {
+      timerElement.style.color = '#2ed573'; // 초록 (30초 이하)
+    } else if (remainingTime > 10) {
+      timerElement.style.color = '#ffa502'; // 주황 (20초 이하)
+    } else {
+      timerElement.style.color = '#ff4757'; // 빨강 (10초 이하 및 종료)
+    }
+  }
+</script>
+
+</body>
+</html>
